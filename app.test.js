@@ -2,14 +2,20 @@ import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
+import { filterProducts } from "./search.js";
 
-const script = await readFile(new URL("./app.js", import.meta.url), "utf8");
+const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
+const importStatement = 'import { filterProducts } from "./search.js";';
+assert.ok(source.includes(importStatement));
+const script = source.replace(importStatement, "");
 
 class Element {
   constructor(tagName) {
     this.tagName = tagName;
     this.children = [];
     this.textContent = "";
+    this.value = "";
+    this.listeners = {};
   }
 
   append(...children) {
@@ -24,29 +30,44 @@ class Element {
     this[name] = value;
   }
 
+  addEventListener(type, listener) {
+    (this.listeners[type] ??= []).push(listener);
+  }
+
+  dispatch(type) {
+    for (const listener of this.listeners[type] ?? []) {
+      listener();
+    }
+  }
+
   set innerHTML(value) {
     throw new Error("innerHTML must not be used");
   }
 }
 
-async function render(fetch) {
+async function render(fetch, onStart = () => {}) {
   const list = new Element("ul");
   const message = new Element("p");
+  const search = new Element("input");
+  const reset = new Element("button");
   const errors = [];
   const document = {
     querySelector(selector) {
-      return { "#products": list, "#message": message }[selector];
+      return { "#products": list, "#message": message, "#search": search, "#reset": reset }[selector];
     },
     createElement(tagName) {
       return new Element(tagName);
     },
   };
-  await runInNewContext(script, {
+  const loading = runInNewContext(script, {
     document,
     fetch,
+    filterProducts,
     console: { error: (...args) => errors.push(args) },
   });
-  return { list, message, errors };
+  onStart({ search, reset });
+  await loading;
+  return { list, message, search, reset, errors };
 }
 
 function response(data) {
@@ -100,4 +121,57 @@ test("네트워크와 JSON 읽기 오류를 안내하고 기록한다", async ()
     assert.equal(message.textContent, "상품 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     assert.equal(errors.length, 1);
   }
+});
+
+test("검색할 때마다 전체 상품에서 찾고 초기화하면 전체 목록을 복원한다", async () => {
+  const products = Object.freeze([
+    Object.freeze({ id: "P01", name: "Blue Mug", price: 100 }),
+    Object.freeze({ id: "P02", name: "Red Mug", price: 200 }),
+    Object.freeze({ id: "P03", name: "Notebook", price: 300 }),
+    Object.freeze({ id: "P04", name: "Invalid Mug", price: -1 }),
+    Object.freeze({ id: "P05", price: 0 }),
+  ]);
+  const { list, message, search, reset } = await render(response(products));
+  assert.equal(list.children.length, 4);
+
+  search.value = " blue ";
+  search.dispatch("input");
+  assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].children[1].children[1].textContent, "Blue Mug");
+
+  search.value = "MUG";
+  search.dispatch("input");
+  assert.equal(list.children.length, 2);
+
+  search.value = "없는 상품";
+  search.dispatch("input");
+  assert.equal(list.children.length, 0);
+  assert.equal(message.textContent, "검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요.");
+
+  reset.dispatch("click");
+  assert.equal(search.value, "");
+  assert.equal(message.textContent, "");
+  assert.equal(list.children.length, 4);
+  assert.equal(products.length, 5);
+});
+
+test("불러오는 동안 입력한 검색어를 상품 표시할 때 반영한다", async () => {
+  const { list, message } = await render(
+    response([{ name: "머그컵", price: 100 }, { name: "노트", price: 200 }]),
+    ({ search }) => {
+      search.value = "노트";
+      search.dispatch("input");
+    }
+  );
+  assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].children[1].children[1].textContent, "노트");
+  assert.equal(message.textContent, "");
+});
+
+test("상품을 불러오지 못한 경우 초기화해도 오류 안내가 유지된다", async () => {
+  const { message, search, reset } = await render(async () => ({ ok: false, status: 404 }));
+  search.value = "검색어";
+  reset.dispatch("click");
+  assert.equal(search.value, "");
+  assert.equal(message.textContent, "상품 데이터를 불러오지 못했습니다. (HTTP 404)");
 });
