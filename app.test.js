@@ -3,11 +3,11 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { filterProducts } from "./search.js";
-import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";
+import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem, summarize } from "./cart.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const importStatement = 'import { filterProducts } from "./search.js";';
-const cartImport = 'import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";';
+const cartImport = 'import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem, summarize } from "./cart.js";';
 assert.ok(source.includes(importStatement));
 assert.ok(source.includes(cartImport));
 const script = source.replace(importStatement, "").replace(cartImport, "");
@@ -77,6 +77,7 @@ async function render(fetch, onStart = () => {}) {
     addItem,
     setQuantity,
     removeItem,
+    summarize,
     RangeError,
     console: { error: (...args) => errors.push(args) },
   });
@@ -202,7 +203,7 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
   mugButton.dispatch("click");
   list.children[1].children[1].children[3].dispatch("click");
   assert.equal(cart.children.length, 2);
-  assert.equal(summary.textContent, "");
+  assert.equal(summary.textContent, "소계 29,000원 · 배송비 3,000원 · 합계 32,000원");
   const [description, label, removeButton] = cart.children[0].children;
   assert.equal(description.textContent, "머그컵 12,000원");
   assert.equal(label.textContent, "머그컵 수량");
@@ -212,6 +213,7 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
   label.children[0].value = "99";
   label.children[0].dispatch("change");
   assert.equal(cart.children[0].children[1].children[0].value, "99");
+  assert.equal(summary.textContent, "소계 1,193,000원 · 배송비 0원 · 합계 1,193,000원");
   cart.children[0].children[2].dispatch("click");
   assert.equal(cart.children.length, 1);
   assert.equal(cart.children[0].children[0].textContent, "노트 5,000원");

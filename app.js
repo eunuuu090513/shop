@@ -1,5 +1,5 @@
 import { filterProducts } from "./search.js";
-import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";
+import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem, summarize } from "./cart.js";
 
 const productList = document.querySelector("#products");
 const message = document.querySelector("#message");
@@ -72,7 +72,12 @@ async function loadProducts() {
       });
 
       cartList.replaceChildren(...rows);
-      summary.textContent = rows.length === 0 ? "장바구니가 비어 있습니다." : "";
+      if (rows.length === 0) {
+        summary.textContent = "장바구니가 비어 있습니다.";
+        return;
+      }
+      const { subtotal, shipping, payable } = summarize(state.cart, validProducts);
+      summary.textContent = `소계 ${priceFormatter.format(subtotal)}원 · 배송비 ${priceFormatter.format(shipping)}원 · 합계 ${priceFormatter.format(payable)}원`;
     }
 
     function showSearchMessage(productsToRender) {
