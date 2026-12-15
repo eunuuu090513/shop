@@ -155,7 +155,6 @@ async function loadProducts() {
         summary.textContent = "장바구니가 비어 있습니다.";
         return;
       }
-
       const calculation = summarize(state.cart, validProducts);
       summary.textContent = `소계 ${priceFormatter.format(calculation.subtotal)}원 · 배송비 ${priceFormatter.format(calculation.shipping)}원 · 합계 ${priceFormatter.format(calculation.payable)}원`;
     }

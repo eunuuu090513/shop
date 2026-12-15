@@ -259,6 +259,7 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
   label.children[0].value = "99";
   label.children[0].dispatch("change");
   assert.equal(cart.children[0].children[1].children[0].value, "99");
+  assert.equal(summary.textContent, "소계 1,193,000원 · 배송비 0원 · 합계 1,193,000원");
   cart.children[0].children[2].dispatch("click");
   assert.equal(cart.children.length, 1);
   assert.equal(cart.children[0].children[0].textContent, "노트 5,000원");
