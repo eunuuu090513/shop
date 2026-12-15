@@ -3,11 +3,14 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { filterProducts } from "./search.js";
+import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
-const importStatement = 'import { filterProducts } from "./search.js";';
+const importStatement = 'import { filterProducts } from "./search.js?v=20261215";';
+const cartImport = 'import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";';
 assert.ok(source.includes(importStatement));
-const script = source.replace(importStatement, "");
+assert.ok(source.includes(cartImport));
+const script = source.replace(importStatement, "").replace(cartImport, "");
 
 class Element {
   constructor(tagName) {
@@ -50,16 +53,15 @@ async function render(fetch, onStart = () => {}) {
   const message = new Element("p");
   const search = new Element("input");
   const reset = new Element("button");
-  const cartSummary = new Element("p");
+  const cart = new Element("ul");
+  const summary = new Element("p");
+  summary.textContent = "장바구니가 비어 있습니다.";
   const errors = [];
   const document = {
     querySelector(selector) {
       return {
-        "#products": list,
-        "#message": message,
-        "#search": search,
-        "#reset": reset,
-        "#cart-summary": cartSummary,
+        "#products": list, "#message": message, "#search": search, "#reset": reset,
+        "#cart": cart, "#summary": summary,
       }[selector];
     },
     createElement(tagName) {
@@ -70,11 +72,17 @@ async function render(fetch, onStart = () => {}) {
     document,
     fetch,
     filterProducts,
+    MIN_QTY,
+    MAX_QTY,
+    addItem,
+    setQuantity,
+    removeItem,
+    RangeError,
     console: { error: (...args) => errors.push(args) },
   });
   onStart({ search, reset });
   await loading;
-  return { list, message, search, reset, cartSummary, errors };
+  return { list, message, search, reset, cart, summary, errors };
 }
 
 function response(data) {
@@ -117,21 +125,6 @@ test("유효한 가격의 상품만 표시하고 상품명이 있는 버튼을 �
   assert.equal(second.children[1].children[1].textContent, "<상품>");
   assert.equal(second.children[1].children[2].textContent, "0원");
   assert.equal(second.children[1].children[3].textContent, "<상품> 담기");
-});
-
-test("담기 버튼으로 장바구니 수량을 추가한다", async () => {
-  const { list, cartSummary } = await render(response([
-    { id: "P01", name: "머그컵", price: 12000 },
-    { id: "P02", name: "에코백", price: 18000 },
-  ]));
-
-  assert.equal(cartSummary.textContent, "장바구니: 머그컵 2개");
-
-  list.children[0].children[1].children[3].dispatch("click");
-  assert.equal(cartSummary.textContent, "장바구니: 머그컵 3개");
-
-  list.children[1].children[1].children[3].dispatch("click");
-  assert.equal(cartSummary.textContent, "장바구니: 머그컵 3개 · 에코백 1개");
 });
 
 test("상품 ID에 맞는 이미지 경로와 설명을 표시한다", async () => {
@@ -236,4 +229,62 @@ test("상품을 불러오지 못한 경우 초기화해도 오류 안내가 유�
   reset.dispatch("click");
   assert.equal(search.value, "");
   assert.equal(message.textContent, "상품 데이터를 불러오지 못했습니다. (HTTP 404)");
+});
+
+test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () => {
+  const { list, cart, summary } = await render(response([
+    { id: "P01", name: "머그컵", price: 12000 },
+    { id: "P02", name: "노트", price: 5000 },
+  ]));
+  assert.equal(summary.textContent, "");
+  const mugButton = list.children[0].children[1].children[3];
+  mugButton.dispatch("click");
+  list.children[1].children[1].children[3].dispatch("click");
+  assert.equal(cart.children.length, 2);
+  assert.equal(summary.textContent, "");
+  const [description, label, removeButton] = cart.children[0].children;
+  assert.equal(description.textContent, "머그컵 12,000원");
+  assert.equal(label.textContent, "머그컵 수량");
+  assert.equal(label.children[0].type, "number");
+  assert.equal(label.children[0].value, "3");
+  assert.equal(removeButton.textContent, "머그컵 삭제");
+  label.children[0].value = "99";
+  label.children[0].dispatch("change");
+  assert.equal(cart.children[0].children[1].children[0].value, "99");
+  cart.children[0].children[2].dispatch("click");
+  assert.equal(cart.children.length, 1);
+  assert.equal(cart.children[0].children[0].textContent, "노트 5,000원");
+  cart.children[0].children[2].dispatch("click");
+  assert.equal(cart.children.length, 0);
+  assert.equal(summary.textContent, "장바구니가 비어 있습니다.");
+});
+
+test("잘못된 수량과 99개 초과는 안내하고 기존 수량을 유지한다", async () => {
+  const { list, cart, message } = await render(response([
+    { id: "P01", name: "머그컵", price: 12000 },
+  ]));
+  const button = list.children[0].children[1].children[3];
+  const quantity = cart.children[0].children[1].children[0];
+  quantity.value = "-1";
+  quantity.dispatch("change");
+  assert.equal(message.textContent, "허용되지 않는 수량: -1 (1~99 사이의 정수만 입력할 수 있습니다)");
+  assert.equal(cart.children[0].children[1].children[0].value, "2");
+  const restored = cart.children[0].children[1].children[0];
+  restored.value = "99";
+  restored.dispatch("change");
+  assert.equal(message.textContent, "");
+  button.dispatch("click");
+  assert.equal(message.textContent, "허용되지 않는 수량: 100 (1~99 사이의 정수만 입력할 수 있습니다)");
+  assert.equal(cart.children[0].children[1].children[0].value, "99");
+});
+
+test("검색 결과가 없을 때 장바구니를 변경해도 검색 안내가 유지된다", async () => {
+  const { list, cart, search, message } = await render(response([
+    { id: "P01", name: "머그컵", price: 12000 },
+  ]));
+  list.children[0].children[1].children[3].dispatch("click");
+  search.value = "우산";
+  search.dispatch("input");
+  cart.children[0].children[2].dispatch("click");
+  assert.equal(message.textContent, "검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요.");
 });
