@@ -1,4 +1,13 @@
-const productList = document.querySelector("#product-list");
+const productList = document.querySelector("#products");
+let message = document.querySelector("#message");
+
+if (!message) {
+  message = document.createElement("p");
+  message.id = "message";
+  message.setAttribute("role", "status");
+  productList.before(message);
+}
+
 const photos = {
   P01: { src: "images/mug_photo.png", alt: "파란색 머그컵" },
   P02: { src: "images/pouch_photo.png", alt: "노란색 지퍼 파우치" },
@@ -10,59 +19,85 @@ async function loadProducts() {
   try {
     const response = await fetch("./products.json");
     if (!response.ok) {
-      throw new Error(`상품을 불러오지 못했습니다. (HTTP ${response.status})`);
+      message.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
+      productList.replaceChildren();
+      return;
     }
 
     const products = await response.json();
-    const cards = products.map((product) => {
-      const card = document.createElement("article");
-      card.className = "product-card";
+    if (!Array.isArray(products)) {
+      message.textContent = "상품 데이터 형식이 올바르지 않습니다.";
+      productList.replaceChildren();
+      return;
+    }
 
-      const image = document.createElement("div");
-      image.className = "product-image";
+    const cards = products
+      .filter((product) => (
+        product !== null
+        && typeof product === "object"
+        && Number.isInteger(product.price)
+        && product.price >= 0
+      ))
+      .map((product) => {
+        const card = document.createElement("li");
+        card.className = "product-card";
 
-      const number = document.createElement("span");
-      number.className = "product-number";
-      number.textContent = product.id;
+        const image = document.createElement("div");
+        image.className = "product-image";
 
-      image.append(number);
-      const photo = photos[product.id];
-      if (photo) {
-        const picture = document.createElement("img");
-        picture.className = "product-photo";
-        picture.src = photo.src;
-        picture.alt = photo.alt;
-        image.append(picture);
-      } else {
-        const icon = document.createElement("span");
-        icon.className = "product-icon";
-        icon.textContent = "✳";
-        icon.setAttribute("aria-hidden", "true");
-        image.append(icon);
-      }
+        const number = document.createElement("span");
+        number.className = "product-number";
+        number.textContent = product.id;
 
-      const detail = document.createElement("div");
-      detail.className = "product-detail";
-      const category = document.createElement("p");
-      category.className = "product-category";
-      category.textContent = "BARAM EVERYDAY";
-      const name = document.createElement("h3");
-      name.textContent = product.name;
-      const price = document.createElement("p");
-      price.className = "product-price";
-      price.textContent = `${priceFormatter.format(product.price)}원`;
-      detail.append(category, name, price);
-      card.append(image, detail);
-      return card;
-    });
+        image.append(number);
+        const photo = photos[product.id];
+        if (photo) {
+          const picture = document.createElement("img");
+          picture.className = "product-photo";
+          picture.src = photo.src;
+          picture.alt = photo.alt;
+          image.append(picture);
+        } else {
+          const icon = document.createElement("span");
+          icon.className = "product-icon";
+          icon.textContent = "✳";
+          icon.setAttribute("aria-hidden", "true");
+          image.append(icon);
+        }
 
+        const detail = document.createElement("div");
+        detail.className = "product-detail";
+        const category = document.createElement("p");
+        category.className = "product-category";
+        category.textContent = "BARAM EVERYDAY";
+        const name = document.createElement("h3");
+        name.textContent = product.name;
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = `${priceFormatter.format(product.price)}원`;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "product-button";
+        button.textContent = `${String(product.name ?? "")} 담기`;
+
+        detail.append(category, name, price);
+        card.append(image, detail, button);
+        return card;
+      });
+
+    if (cards.length === 0) {
+      message.textContent = "등록된 상품이 없습니다.";
+      productList.replaceChildren();
+      return;
+    }
+
+    message.textContent = "";
     productList.replaceChildren(...cards);
   } catch (error) {
     console.error("상품을 불러오는 중 오류가 발생했습니다.", error);
-    const message = document.createElement("p");
-    message.className = "status status-error";
-    message.textContent = "상품을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
-    productList.replaceChildren(message);
+    message.textContent = "상품 데이터를 불러오지 못했습니다.";
+    productList.replaceChildren();
   }
 }
 
