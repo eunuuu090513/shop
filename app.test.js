@@ -3,13 +3,20 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { filterProducts } from "./search.js";
-import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";
+import {
+  MIN_QTY,
+  MAX_QTY,
+  addItem,
+  setQuantity,
+  removeItem,
+  summarize,
+} from "./cart.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const importStatement = 'import { filterProducts } from "./search.js?v=20261215";';
-const cartImport = 'import { MIN_QTY, MAX_QTY, addItem, setQuantity, removeItem } from "./cart.js";';
+const cartImport = /import \{[\s\S]*?\} from "\.\/cart\.js";/;
 assert.ok(source.includes(importStatement));
-assert.ok(source.includes(cartImport));
+assert.ok(cartImport.test(source));
 const script = source.replace(importStatement, "").replace(cartImport, "");
 
 class Element {
@@ -77,6 +84,7 @@ async function render(fetch, onStart = () => {}) {
     addItem,
     setQuantity,
     removeItem,
+    summarize,
     RangeError,
     console: { error: (...args) => errors.push(args) },
   });
@@ -236,12 +244,12 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
     { id: "P01", name: "머그컵", price: 12000 },
     { id: "P02", name: "노트", price: 5000 },
   ]));
-  assert.equal(summary.textContent, "");
+  assert.equal(summary.textContent, "소계 24,000원 · 배송비 3,000원 · 합계 27,000원");
   const mugButton = list.children[0].children[1].children[3];
   mugButton.dispatch("click");
   list.children[1].children[1].children[3].dispatch("click");
   assert.equal(cart.children.length, 2);
-  assert.equal(summary.textContent, "");
+  assert.equal(summary.textContent, "소계 41,000원 · 배송비 0원 · 합계 41,000원");
   const [description, label, removeButton] = cart.children[0].children;
   assert.equal(description.textContent, "머그컵 12,000원");
   assert.equal(label.textContent, "머그컵 수량");
