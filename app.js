@@ -7,15 +7,17 @@ import {
   removeItem,
   summarize,
 } from "./cart.js";
+import { loadCart, saveCart } from "./storage.js";
 
 const productList = document.querySelector("#products");
 const message = document.querySelector("#message");
+const count = document.querySelector("#count");
 const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const cartList = document.querySelector("#cart");
 const summary = document.querySelector("#summary");
 
-const state = { cart: [{ productId: "P01", quantity: 2 }] };
+const state = { cart: [] };
 const priceFormatter = new Intl.NumberFormat("ko-KR");
 let updateProducts = () => {};
 
@@ -25,6 +27,7 @@ resetButton.addEventListener("click", () => {
 searchInput.addEventListener("input", () => updateProducts());
 
 function renderProducts(products, onAdd) {
+  count.textContent = `상품 ${products.length}개`;
   const cards = products.map((product) => {
     const card = document.createElement("li");
     card.className = "product-card";
@@ -83,6 +86,7 @@ async function loadProducts() {
     const response = await fetch("./products.json");
     if (!response.ok) {
       message.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
+      count.textContent = "상품 0개";
       productList.replaceChildren();
       return;
     }
@@ -90,6 +94,7 @@ async function loadProducts() {
     const originalProducts = await response.json();
     if (!Array.isArray(originalProducts)) {
       message.textContent = "상품 데이터 형식이 올바르지 않습니다.";
+      count.textContent = "상품 0개";
       productList.replaceChildren();
       return;
     }
@@ -102,9 +107,12 @@ async function loadProducts() {
         && product.price >= 0
       )
     );
+    const restoredCart = loadCart(localStorage, validProducts);
+    state.cart = restoredCart.cart;
 
     if (validProducts.length === 0) {
-      message.textContent = "등록된 상품이 없습니다.";
+      message.textContent = restoredCart.warning || "등록된 상품이 없습니다.";
+      count.textContent = "상품 0개";
       productList.replaceChildren();
       return;
     }
@@ -171,6 +179,7 @@ async function loadProducts() {
         return;
       }
 
+      saveCart(localStorage, state.cart);
       showSearchMessage(filterProducts(validProducts, searchInput.value));
       renderCart();
     }
@@ -179,6 +188,7 @@ async function loadProducts() {
       const filteredProducts = filterProducts(validProducts, searchInput.value);
       if (filteredProducts.length === 0) {
         message.textContent = "검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요.";
+        count.textContent = "상품 0개";
         productList.replaceChildren();
         return;
       }
@@ -192,9 +202,13 @@ async function loadProducts() {
     resetButton.addEventListener("click", updateProducts);
     renderCart();
     updateProducts();
+    if (restoredCart.warning) {
+      message.textContent = restoredCart.warning;
+    }
   } catch (error) {
     console.error("상품을 불러오는 중 오류가 발생했습니다.", error);
     message.textContent = "상품 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    count.textContent = "상품 0개";
     productList.replaceChildren();
   }
 }
