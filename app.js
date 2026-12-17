@@ -48,8 +48,7 @@ function renderProducts(products, onAdd) {
       image.append(picture);
     } else {
       const icon = document.createElement("span");
-      icon.className = "product-icon";
-      icon.textContent = "✳";
+      icon.className = "product-icon sparkle-icon";
       icon.setAttribute("aria-hidden", "true");
       image.append(icon);
     }
