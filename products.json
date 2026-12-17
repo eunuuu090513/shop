@@ -1,5 +1,38 @@
 [
-  { "id": "P01", "name": "머그컵", "price": 12000, "image": "images/pouch_photo.png.png" },
-  { "id": "P02", "name": "에코백", "price": 18000, "image": "images/desk_photo.png (2).png" },
-  { "id": "P03", "name": "노트", "price": 5000, "image": "images/desk_photo.png.png" }
+  {
+    "id": "P01",
+    "이름": "머그컵",
+    "가격": 12000,
+    "이미지": "images/pouch_photo.png.png"
+  },
+  {
+    "id": "P02",
+    "이름": "토트백",
+    "가격": 18000,
+    "이미지": "images/desk_photo.png (2).png"
+  },
+  {
+    "id": "P03",
+    "이름": "노트",
+    "가격": 5000,
+    "이미지": "images/desk_photo.png.png"
+  },
+  {
+    "id": "P04",
+    "이름": "마이멜로디 텀블러",
+    "가격": 12000,
+    "이미지": "images/tumbler.png.png"
+  },
+  {
+    "id": "P05",
+    "이름": "마이멜로디 파우치",
+    "가격": 9000,
+    "이미지": "images/pouch.png.png"
+  },
+  {
+    "id": "P06",
+    "이름": "마이멜로디 휴대폰 케이스",
+    "가격": 10000,
+    "이미지": "images/phone-case.png.png"
+  }
 ]
