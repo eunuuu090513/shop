@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="은뉴뉴상점의 굿즈로 일상에 작은 즐거움을 더해요.">
-  <title>은뉴뉴상점 | 귀여운 굿즈로 채우는 하루</title>
+  <meta name="description" content="취향을 담은 캐릭터 굿즈와 데일리 아이템, 은뉴뉴상점에서 만나보세요.">
+  <title>은뉴뉴상점 | 매일의 취향을 다정하게</title>
   <link rel="canonical" href="https://eunuuu090513.github.io/shop/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:url" content="https://eunuuu090513.github.io/shop/">
-  <meta property="og:title" content="은뉴뉴상점 | 귀여운 굿즈로 채우는 하루">
-  <meta property="og:description" content="은뉴뉴상점의 굿즈로 일상에 작은 즐거움을 더해요.">
+  <meta property="og:title" content="은뉴뉴상점 | 매일의 취향을 다정하게">
+  <meta property="og:description" content="취향을 담은 캐릭터 굿즈와 데일리 아이템, 은뉴뉴상점에서 만나보세요.">
   <meta property="og:image" content="https://eunuuu090513.github.io/shop/images/social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="은뉴뉴상점 — 귀여운 굿즈로 채우는 하루">
+  <meta property="og:image:alt" content="은뉴뉴상점 — 매일의 취향을 다정하게">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="은뉴뉴상점 | 귀여운 굿즈로 채우는 하루">
-  <meta name="twitter:description" content="은뉴뉴상점의 굿즈로 일상에 작은 즐거움을 더해요.">
+  <meta name="twitter:title" content="은뉴뉴상점 | 매일의 취향을 다정하게">
+  <meta name="twitter:description" content="취향을 담은 캐릭터 굿즈와 데일리 아이템, 은뉴뉴상점에서 만나보세요.">
   <meta name="twitter:image" content="https://eunuuu090513.github.io/shop/images/social-preview.png">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js?v=20261215"></script>
+  <link rel="stylesheet" href="editorial.css">
+  <script type="module" src="app.js?v=20261216"></script>
 </head>
 <body>
   <header class="site-header">
@@ -40,12 +41,12 @@
   <main id="home">
     <section class="hero" aria-label="은뉴뉴상점 소개">
       <div class="hero-content">
-        <p class="eyebrow"><span></span> A LITTLE JOY FOR YOUR DAY</p>
+        <p class="eyebrow"><span></span> GOODS FOR YOUR EVERYDAY</p>
         <h1>은뉴뉴상점</h1>
-        <p class="hero-heading">평범한 하루에<br><em>기분 좋은 설렘을.</em></p>
-        <p class="hero-description">매일 곁에 두고 싶은 귀여운 굿즈들.<br>당신의 일상에 작은 즐거움을 더해요.</p>
-        <a class="button" href="#products">상품 둘러보기 <span aria-hidden="true">↗</span></a>
-        <div class="hero-note"><span class="sparkle-icon" aria-hidden="true"></span> 작고 귀여운 굿즈와 함께하는 하루</div>
+        <p class="hero-heading">매일의 취향을<br><em>다정하게 채우다.</em></p>
+        <p class="hero-description">좋아하는 캐릭터와 디자인으로<br>일상에 작은 기분 전환을 더해보세요.</p>
+        <a class="button" href="#products">컬렉션 둘러보기 <span aria-hidden="true">↗</span></a>
+        <div class="hero-note"><span class="sparkle-icon" aria-hidden="true"></span> THOUGHTFUL GOODS, CURATED FOR YOU</div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="art-caption">THE LITTLE THINGS<br>MAKE THE DAY.</div>
@@ -62,16 +63,18 @@
       <div class="section-top">
         <div>
           <p class="section-label"><span class="sparkle-icon" aria-hidden="true"></span> OUR COLLECTION</p>
-          <h2 id="products-title">오래도록 곁에 둘 것들<span>.</span></h2>
-          <p class="section-description">작지만 확실한 기분 전환, 은뉴뉴상점의 굿즈를 만나보세요.</p>
+          <h2 id="products-title">일상에 스며드는 작은 취향<span>.</span></h2>
+          <p class="section-description">자주 손이 가는 디자인과 좋아하는 캐릭터를 한곳에 모았어요.</p>
         </div>
         <span class="collection-note">THOUGHTFULLY CHOSEN<br>FOR YOUR EVERYDAY ↗</span>
       </div>
-      <label for="search">상품명 검색</label>
-      <input id="search" type="search" autocomplete="off">
-      <button id="reset" type="button">검색 초기화</button>
+      <div class="catalog-toolbar">
+        <label class="visually-hidden" for="search">상품 검색</label>
+        <input id="search" type="search" autocomplete="off" placeholder="상품명으로 검색">
+        <button id="reset" type="button">초기화</button>
+        <p id="count"></p>
+      </div>
       <p id="message" class="status" role="status"></p>
-      <p id="count"></p>
       <ul id="products" class="products product-grid" aria-live="polite"></ul>
     </section>
 
@@ -87,7 +90,7 @@
       <div>
         <p class="section-label">A NOTE FROM EUNYUNYU</p>
         <h2>좋아하는 것들로 채우는 하루</h2>
-        <p>은뉴뉴상점은 귀여운 굿즈와 함께 일상의 작은 순간을 아끼는 마음으로 시작했습니다.<br>당신의 하루에 즐거운 순간이 더해지길 바랍니다.</p>
+        <p>은뉴뉴상점은 좋아하는 캐릭터와 디자인으로 일상의 작은 순간을 채워가는 상점입니다.<br>당신의 취향에 꼭 맞는 아이템을 만나보세요.</p>
       </div>
       <span class="about-sign">with love, EUNYUNYU</span>
     </section>
@@ -95,7 +98,7 @@
 
   <footer>
     <div class="footer-inner">
-      <div><strong><span class="sparkle-icon" aria-hidden="true"></span> 은뉴뉴상점</strong><p>귀여운 굿즈로 채우는 즐거운 하루.</p></div>
+      <div><strong><span class="sparkle-icon" aria-hidden="true"></span> 은뉴뉴상점</strong><p>취향을 담은 캐릭터 굿즈와 데일리 아이템.</p></div>
       <p>© 은뉴뉴상점. ALL RIGHTS RESERVED.</p>
     </div>
   </footer>

@@ -74,6 +74,15 @@
   font-weight: 700;
 }
 
+.product-description {
+  min-height: 40px;
+  margin: 0 0 10px;
+  color: #8d7983;
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
 .product-price {
   margin-bottom: 12px;
   color: #c54b78;

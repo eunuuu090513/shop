@@ -2,42 +2,49 @@
   {
     "id": "P01",
     "name": "머그컵",
+    "description": "따뜻한 음료와 함께하는 여유로운 시간을 위한 데일리 머그.",
     "price": 12000,
     "image": "images/pouch_photo.png.png"
   },
   {
     "id": "P02",
     "name": "토트백",
+    "description": "가벼운 외출에 필요한 소지품을 담기 좋은 데일리 토트백.",
     "price": 18000,
     "image": "images/desk_photo.png (2).png"
   },
   {
     "id": "P03",
     "name": "노트",
+    "description": "아이디어와 일상의 작은 기록을 차곡차곡 담아두는 노트.",
     "price": 5000,
     "image": "images/desk_photo.png.png"
   },
   {
     "id": "P04",
     "name": "마이멜로디 텀블러",
+    "description": "좋아하는 음료를 챙겨 외출하고 싶을 때 함께하기 좋은 텀블러.",
     "price": 12000,
     "image": "images/tumbler.png.png"
   },
   {
     "id": "P05",
     "name": "마이멜로디 파우치",
+    "description": "작은 소지품을 한곳에 정리해 챙기기 좋은 파우치.",
     "price": 9000,
     "image": "images/pouch.png.png"
   },
   {
     "id": "P06",
     "name": "마이멜로디 휴대폰 케이스",
+    "description": "휴대폰에 사랑스러운 포인트를 더해주는 데일리 케이스.",
     "price": 10000,
     "image": "images/phone-case.png.png"
   },
   {
     "id": "P07",
     "name": "마이멜로디 빗",
+    "description": "외출 전 머리를 정돈할 때 곁에 두기 좋은 빗.",
     "price": 7000,
     "image": "images/comb.png.png"
   }

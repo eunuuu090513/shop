@@ -147,6 +147,11 @@ function initializePage() {
       const name = document.createElement("span");
       name.className = "product-name";
       name.textContent = product.name;
+      const description = document.createElement("p");
+      description.className = "product-description";
+      description.textContent = typeof product.description === "string"
+        ? product.description
+        : "";
       const price = document.createElement("span");
       price.className = "product-price";
       price.textContent = `${priceFormatter.format(product.price)}원`;
@@ -158,7 +163,7 @@ function initializePage() {
       addButton.addEventListener("click", () => {
         updateCart(() => addItem(state.cart, product.id));
       });
-      details.append(name, price, addButton);
+      details.append(name, description, price, addButton);
       card.append(image, details);
       return card;
     });
@@ -342,7 +347,7 @@ function initializePage() {
     let response;
     let products;
     try {
-      response = await fetch("./products.json");
+      response = await fetch("./products.json?v=20261216");
       if (!response.ok) {
         throw new Error(`상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`);
       }

@@ -139,7 +139,7 @@ test("상품이 없거나 유효한 가격의 상품이 없으면 안내한다",
 
 test("유효한 가격의 상품만 표시하고 상품명이 있는 버튼을 만든다", async () => {
   const { list, message } = await render(response([
-    { id: "P01", name: "머그컵", price: 12000 },
+    { id: "P01", name: "머그컵", description: "따뜻한 음료와 함께하는 시간.", price: 12000 },
     { id: "other", name: "<상품>", price: 0 },
     { id: "bad", name: "잘못된 상품", price: -10 },
   ]));
@@ -148,12 +148,14 @@ test("유효한 가격의 상품만 표시하고 상품명이 있는 버튼을 �
   const [first, second] = list.children;
   assert.equal(first.tagName, "li");
   assert.equal(first.children[1].children[1].textContent, "머그컵");
-  assert.equal(first.children[1].children[2].textContent, "12,000원");
-  assert.equal(first.children[1].children[3].textContent, "머그컵 담기");
-  assert.equal(first.children[1].children[3].type, "button");
+  assert.equal(first.children[1].children[2].textContent, "따뜻한 음료와 함께하는 시간.");
+  assert.equal(first.children[1].children[3].textContent, "12,000원");
+  assert.equal(first.children[1].children[4].textContent, "머그컵 담기");
+  assert.equal(first.children[1].children[4].type, "button");
   assert.equal(second.children[1].children[1].textContent, "<상품>");
-  assert.equal(second.children[1].children[2].textContent, "0원");
-  assert.equal(second.children[1].children[3].textContent, "<상품> 담기");
+  assert.equal(second.children[1].children[2].textContent, "");
+  assert.equal(second.children[1].children[3].textContent, "0원");
+  assert.equal(second.children[1].children[4].textContent, "<상품> 담기");
 });
 
 test("상품 ID에 맞는 이미지 경로와 설명을 표시한다", async () => {
@@ -195,6 +197,7 @@ test("products.json의 이미지 경로가 실제 파일과 일치한다", async
   );
 
   for (const product of products) {
+    assert.ok(typeof product.description === "string" && product.description.length > 0);
     const image = await readFile(new URL(`./${product.image}`, import.meta.url));
     assert.ok(image.length > 0);
   }
@@ -270,9 +273,9 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
     { id: "P02", name: "노트", price: 5000 },
   ]), undefined, [{ productId: "P01", quantity: 2 }]);
   assert.equal(summary.textContent, "소계 24,000원 · 배송비 3,000원 · 합계 27,000원");
-  const mugButton = list.children[0].children[1].children[3];
+  const mugButton = list.children[0].children[1].children[4];
   mugButton.dispatch("click");
-  list.children[1].children[1].children[3].dispatch("click");
+  list.children[1].children[1].children[4].dispatch("click");
   assert.equal(cart.children.length, 2);
   assert.equal(summary.textContent, "소계 41,000원 · 배송비 0원 · 합계 41,000원");
   const [description, label, removeButton] = cart.children[0].children;
@@ -297,7 +300,7 @@ test("잘못된 수량과 99개 초과는 안내하고 기존 수량을 유지�
   const { list, cart, message } = await render(response([
     { id: "P01", name: "머그컵", price: 12000 },
   ]), undefined, [{ productId: "P01", quantity: 2 }]);
-  const button = list.children[0].children[1].children[3];
+  const button = list.children[0].children[1].children[4];
   const quantity = cart.children[0].children[1].children[0];
   quantity.value = "-1";
   quantity.dispatch("change");
@@ -316,7 +319,7 @@ test("검색 결과가 없을 때 장바구니를 변경해도 검색 안내가 
   const { list, cart, search, message } = await render(response([
     { id: "P01", name: "머그컵", price: 12000 },
   ]));
-  list.children[0].children[1].children[3].dispatch("click");
+  list.children[0].children[1].children[4].dispatch("click");
   search.value = "우산";
   search.dispatch("input");
   cart.children[0].children[2].dispatch("click");

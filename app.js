@@ -63,6 +63,12 @@ function renderProducts(products, onAdd) {
     const name = document.createElement("h3");
     name.textContent = product.name;
 
+    const description = document.createElement("p");
+    description.className = "product-description";
+    description.textContent = typeof product.description === "string"
+      ? product.description
+      : "";
+
     const price = document.createElement("p");
     price.className = "product-price";
     price.textContent = `${priceFormatter.format(product.price)}원`;
@@ -72,7 +78,7 @@ function renderProducts(products, onAdd) {
     button.className = "product-button";
     button.textContent = `${String(product.name ?? "")} 담기`;
     button.addEventListener("click", () => onAdd(product.id));
-    detail.append(category, name, price, button);
+    detail.append(category, name, description, price, button);
     card.append(image, detail);
     return card;
   });
@@ -82,7 +88,7 @@ function renderProducts(products, onAdd) {
 
 async function loadProducts() {
   try {
-    const response = await fetch("./products.json");
+    const response = await fetch("./products.json?v=20261216");
     if (!response.ok) {
       message.textContent = `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
       count.textContent = "상품 0개";
