@@ -11,13 +11,19 @@ import {
   removeItem,
   summarize,
 } from "./cart.js";
+import { loadCart, saveCart, STORAGE_KEY } from "./storage.js";
 
 const source = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const importStatement = 'import { filterProducts } from "./search.js?v=20261215";';
 const cartImport = /import \{[\s\S]*?\} from "\.\/cart\.js";/;
+const storageImport = 'import { loadCart, saveCart } from "./storage.js";';
 assert.ok(source.includes(importStatement));
 assert.ok(cartImport.test(source));
-const script = source.replace(importStatement, "").replace(cartImport, "");
+assert.ok(source.includes(storageImport));
+const script = source
+  .replace(importStatement, "")
+  .replace(cartImport, "")
+  .replace(storageImport, "");
 
 class Element {
   constructor(tagName) {
@@ -55,19 +61,31 @@ class Element {
   }
 }
 
-async function render(fetch, onStart = () => {}) {
+async function render(fetch, onStart = () => {}, initialCart = []) {
   const list = new Element("ul");
   const message = new Element("p");
+  const count = new Element("p");
   const search = new Element("input");
   const reset = new Element("button");
   const cart = new Element("ul");
   const summary = new Element("p");
   summary.textContent = "장바구니가 비어 있습니다.";
   const errors = [];
+  const storageValues = new Map([
+    [STORAGE_KEY, JSON.stringify(initialCart)],
+  ]);
+  const localStorage = {
+    getItem(key) {
+      return storageValues.get(key) ?? null;
+    },
+    setItem(key, value) {
+      storageValues.set(key, String(value));
+    },
+  };
   const document = {
     querySelector(selector) {
       return {
-        "#products": list, "#message": message, "#search": search, "#reset": reset,
+        "#products": list, "#message": message, "#count": count, "#search": search, "#reset": reset,
         "#cart": cart, "#summary": summary,
       }[selector];
     },
@@ -85,6 +103,9 @@ async function render(fetch, onStart = () => {}) {
     setQuantity,
     removeItem,
     summarize,
+    loadCart,
+    saveCart,
+    localStorage,
     RangeError,
     console: { error: (...args) => errors.push(args) },
   });
@@ -243,7 +264,7 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
   const { list, cart, summary } = await render(response([
     { id: "P01", name: "머그컵", price: 12000 },
     { id: "P02", name: "노트", price: 5000 },
-  ]));
+  ]), undefined, [{ productId: "P01", quantity: 2 }]);
   assert.equal(summary.textContent, "소계 24,000원 · 배송비 3,000원 · 합계 27,000원");
   const mugButton = list.children[0].children[1].children[3];
   mugButton.dispatch("click");
@@ -271,7 +292,7 @@ test("담기, 수량 변경, 삭제로 장바구니를 표시한다", async () =
 test("잘못된 수량과 99개 초과는 안내하고 기존 수량을 유지한다", async () => {
   const { list, cart, message } = await render(response([
     { id: "P01", name: "머그컵", price: 12000 },
-  ]));
+  ]), undefined, [{ productId: "P01", quantity: 2 }]);
   const button = list.children[0].children[1].children[3];
   const quantity = cart.children[0].children[1].children[0];
   quantity.value = "-1";
