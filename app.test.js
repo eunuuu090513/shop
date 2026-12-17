@@ -182,11 +182,15 @@ test("products.json의 이미지 경로가 실제 파일과 일치한다", async
   );
 
   assert.deepEqual(
-    products.map(({ id, image }) => ({ id, image })),
+    products.map(({ id, name, price, image }) => ({ id, name, price, image })),
     [
-      { id: "P01", image: "images/pouch_photo.png.png" },
-      { id: "P02", image: "images/desk_photo.png (2).png" },
-      { id: "P03", image: "images/desk_photo.png.png" },
+      { id: "P01", name: "머그컵", price: 12000, image: "images/pouch_photo.png.png" },
+      { id: "P02", name: "토트백", price: 18000, image: "images/desk_photo.png (2).png" },
+      { id: "P03", name: "노트", price: 5000, image: "images/desk_photo.png.png" },
+      { id: "P04", name: "마이멜로디 텀블러", price: 12000, image: "images/tumbler.png.png" },
+      { id: "P05", name: "마이멜로디 파우치", price: 9000, image: "images/pouch.png.png" },
+      { id: "P06", name: "마이멜로디 휴대폰 케이스", price: 10000, image: "images/phone-case.png.png" },
+      { id: "P07", name: "마이멜로디 빗", price: 7000, image: "images/comb.png.png" },
     ]
   );
 
