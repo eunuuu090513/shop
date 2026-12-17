@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="은뉴뉴상점에 편지와 작은 소원을 남겨보세요.">
+  <title>은뉴뉴에게 편지쓰기 &amp; 소원트리 | 은뉴뉴상점</title>
+  <link rel="stylesheet" href="letter-wishes.css">
+  <script type="module" src="letter-wishes.js"></script>
+</head>
+<body>
+  <main class="container">
+    <nav class="top-nav" aria-label="페이지 이동">
+      <a href="index.html">은뉴뉴상점으로 돌아가기</a>
+      <a href="index.html#products">굿즈 둘러보기</a>
+    </nav>
+
+    <header class="page-header">
+      <p class="badge">EUNYUNYU SHOP SPECIAL</p>
+      <h1>은뉴뉴에게 편지쓰기 &amp; 소원트리</h1>
+      <p>오늘 하루의 마음과 작은 소원을 남겨주세요.</p>
+    </header>
+
+    <p class="storage-notice">
+      데모 페이지입니다. 작성한 내용은 이 브라우저에만 저장되며 다른 방문자와 공유되지 않습니다.
+      운영자 PIN(0905)은 페이지에서 확인할 수 있으므로 보안용으로 사용할 수 없습니다.
+      실제 개인정보나 비밀스러운 내용은 입력하지 마세요.
+    </p>
+    <p id="pageStatus" class="page-status" role="status" aria-live="polite"></p>
+
+    <div class="form-grid">
+      <section class="card">
+        <p class="section-kicker">A LITTLE NOTE</p>
+        <h2>은뉴뉴에게 편지쓰기</h2>
+        <p class="description">상점에 전하고 싶은 이야기를 자유롭게 적어주세요.</p>
+        <form id="letterForm">
+          <div class="form-group">
+            <label for="letterNickname">닉네임</label>
+            <input id="letterNickname" name="nickname" type="text" maxlength="20" autocomplete="nickname" required>
+          </div>
+          <div class="form-group">
+            <label for="letterContent">편지 내용</label>
+            <textarea id="letterContent" name="content" maxlength="1000" required></textarea>
+          </div>
+          <button class="button button-primary" type="submit">편지 남기기</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <p class="section-kicker">MAKE A WISH</p>
+        <h2>은뉴뉴 소원트리</h2>
+        <p class="description">소원을 적고 트리에 작은 오너먼트를 달아보세요.</p>
+        <div class="tree-box">
+          <svg class="tree-illustration" viewBox="0 0 200 170" role="img" aria-labelledby="treeTitle">
+            <title id="treeTitle">소원을 기다리는 초록 나무</title>
+            <polygon points="100,8 106,22 121,22 109,31 114,45 100,36 86,45 91,31 79,22 94,22" fill="#ffd166"></polygon>
+            <polygon points="100,42 55,92 145,92" fill="#68a377"></polygon>
+            <polygon points="100,68 42,124 158,124" fill="#548c63"></polygon>
+            <polygon points="100,94 30,150 170,150" fill="#437852"></polygon>
+            <rect x="88" y="150" width="24" height="16" rx="3" fill="#8d6e63"></rect>
+            <circle cx="82" cy="82" r="5" fill="#ff8fab"></circle>
+            <circle cx="118" cy="86" r="5" fill="#ffd166"></circle>
+            <circle cx="70" cy="116" r="5" fill="#fff3b0"></circle>
+            <circle cx="128" cy="112" r="5" fill="#ff8fab"></circle>
+            <circle cx="95" cy="136" r="5" fill="#ffd166"></circle>
+          </svg>
+          <div id="wishOrnaments" class="ornaments" aria-label="남겨진 소원"></div>
+        </div>
+        <form id="wishForm">
+          <div class="form-group">
+            <label for="wishNickname">닉네임</label>
+            <input id="wishNickname" name="nickname" type="text" maxlength="20" autocomplete="nickname" required>
+          </div>
+          <div class="form-group">
+            <label for="wishContent">나의 소원 한 줄</label>
+            <input id="wishContent" name="content" type="text" maxlength="80" required>
+          </div>
+          <button class="button button-primary" type="submit">트리에 소원 걸기</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card post-section" aria-labelledby="postsTitle">
+      <div class="list-header">
+        <div>
+          <p class="section-kicker">YOUR LITTLE MESSAGES</p>
+          <h2 id="postsTitle">남겨진 편지와 소원</h2>
+        </div>
+        <div class="list-controls">
+          <label class="visually-hidden" for="filterSelect">게시물 종류 필터</label>
+          <select id="filterSelect">
+            <option value="all">전체 보기</option>
+            <option value="letter">편지만 보기</option>
+            <option value="wish">소원만 보기</option>
+          </select>
+          <div class="admin-controls">
+            <label class="visually-hidden" for="adminPinInput">운영자 데모 PIN</label>
+            <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="데모 PIN">
+            <button id="toggleAdminBtn" class="button button-secondary" type="button">답장 모드 열기</button>
+          </div>
+        </div>
+      </div>
+      <div id="postList" class="post-list"></div>
+    </section>
+  </main>
+</body>
+</html>
