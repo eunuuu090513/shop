@@ -1,7 +1,7 @@
 :root {
-  --ink: #342a30;
+  --ink: #57474e;
   --muted: #897a80;
-  --rose: #a65370;
+  --rose: #bd6f8b;
   --rose-soft: #f8edf1;
   --line: #eee3e7;
   --paper: #fcfaf9;
@@ -37,7 +37,7 @@ nav {
 }
 
 nav a {
-  color: #665960;
+  color: #76656c;
   font-size: 12px;
   font-weight: 500;
 }
@@ -81,7 +81,7 @@ nav a {
 
 .hero h1 {
   margin-bottom: 17px;
-  color: #4a353e;
+  color: #5b4650;
   font-size: clamp(35px, 4.3vw, 56px);
   letter-spacing: -.09em;
 }
@@ -105,8 +105,8 @@ nav a {
 
 .hero .button,
 .product-button {
-  background: #563a46;
-  color: #fff;
+  background: #f1dce4;
+  color: #713e52;
   transition: background .2s ease, transform .2s ease;
 }
 
@@ -119,7 +119,7 @@ nav a {
 
 .hero .button:hover,
 .product-button:hover {
-  background: #754d5d;
+  background: #e9cbd6;
 }
 
 .hero-note {
@@ -135,7 +135,7 @@ nav a {
 
 .hero-art {
   min-height: 590px;
-  background: #eedce1;
+  background: #f3e5e9;
 }
 
 .art-caption,
@@ -145,7 +145,7 @@ nav a {
 
 .art-circle {
   width: min(68%, 410px);
-  background: #f8eff1;
+  background: #fbf4f5;
 }
 
 .art-shadow {
@@ -315,7 +315,7 @@ nav a {
 
 .product-detail h3 {
   margin-bottom: 6px;
-  color: #392f34;
+  color: #57474e;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.55;
@@ -333,7 +333,7 @@ nav a {
 
 .product-price {
   margin-top: auto;
-  color: #45353d;
+  color: #805368;
   font-size: 13px;
   font-weight: 700;
 }
@@ -343,13 +343,13 @@ nav a {
   min-height: 42px;
   margin-top: 12px;
   padding: 9px 12px;
-  border: 1px solid #563a46;
+  border: 1px solid #e8c8d3;
   border-radius: 3px;
   font-size: 11px;
 }
 
 .product-button:hover {
-  border-color: #754d5d;
+  border-color: #d7aabb;
 }
 
 main > section.section-wrap[aria-labelledby="cart-title"] {
@@ -387,11 +387,12 @@ main > section.section-wrap[aria-labelledby="cart-title"] {
 
 .checkout-link {
   border-radius: 4px;
-  background: var(--rose);
+  background: #f1dce4;
+  color: #713e52;
 }
 
 .checkout-link:hover {
-  background: #91435d;
+  background: #e9cbd6;
 }
 
 .about {
@@ -417,7 +418,8 @@ main > section.section-wrap[aria-labelledby="cart-title"] {
 }
 
 footer {
-  background: #43343b;
+  background: #f3e7eb;
+  color: #57474e;
 }
 
 .footer-inner {
@@ -426,11 +428,11 @@ footer {
 }
 
 footer p {
-  color: #c4b5ba;
+  color: #806b74;
 }
 
 :focus-visible {
-  outline-color: #9c4e69;
+  outline-color: #a95473;
 }
 
 @media (max-width: 900px) {
