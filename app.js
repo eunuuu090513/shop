@@ -59,7 +59,7 @@ function renderProducts(products, onAdd) {
 
     const category = document.createElement("p");
     category.className = "product-category";
-    category.textContent = "BARAM EVERYDAY";
+    category.textContent = "EUNYUNYU GOODS";
 
     const name = document.createElement("h3");
     name.textContent = product.name;
