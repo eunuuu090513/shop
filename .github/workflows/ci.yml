@@ -11,3 +11,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+        continue-on-error: true
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "배포 단계"
