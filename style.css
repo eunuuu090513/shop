@@ -184,15 +184,20 @@ nav a:hover {
 }
 
 .header-link {
-  background: var(--main-pink);
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  background: var(--light-pink);
+  color: #b24369;
+  border: 1px solid var(--border-pink);
   border-radius: 30px;
   transition: .25s ease;
 }
 
 .header-link:hover {
-  background: var(--deep-pink);
-  color: white;
+  background: #fce4ed;
+  color: #9b3759;
+  border-color: #efc9d8;
 }
 
 .hero-content {
