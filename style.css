@@ -438,6 +438,11 @@ label[for="search"] {
   padding: 20px;
 }
 
+.checkout-link {
+  margin-top: 14px;
+  gap: 12px;
+}
+
 .about {
   background: linear-gradient(135deg, #fce9f1, #fff4f7);
   border: 1px solid #f2d9e4;
