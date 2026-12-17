@@ -3,7 +3,6 @@ import {
   MIN_QTY,
   MAX_QTY,
   addItem,
-  setQuantity,
   removeItem,
   summarize,
 } from "./cart.js";
@@ -143,7 +142,10 @@ async function loadProducts() {
         quantity.step = "1";
         quantity.value = String(item.quantity);
         quantity.addEventListener("change", () => {
-          update(() => setQuantity(state.cart, item.productId, Number(quantity.value)));
+          update(() => {
+            item.quantity = parseInt(quantity.value, 10);
+            return state.cart;
+          });
         });
         label.append(quantity);
 
